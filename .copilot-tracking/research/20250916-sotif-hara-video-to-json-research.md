@@ -282,7 +282,7 @@ Limitations: Parameter counts for DriveLM-Agent, Vista, LaneSegNet not explicitl
 | Lane / drivable area precision | LaneSegNet r50 | Specialized lane cues for path-based hazard relevance | Panoptic BEV methods (e.g., OccNet) if lane segmentation inconsistent. |
 
 #### Integration Path (Incremental)
-1. Phase 1 (Current Scope): Adopt LLaVA 1.5 7B (4-bit) with strict schema-constrained prompting; no domain fine-tune — rely on deterministic rule engine for categorical guardrails.
+1. Phase 1 (Current Scope): Adopt LLaVA 1.5 7B quantized for rationale generation (Phase 1) with robust post-verification; leverage DriveLM QA dataset patterns to design a constrained prompt template before any fine-tune. Defer predictive world model integration until baseline risk mapping stability and hallucination mitigation metrics are established.
 2. Phase 2: Curate micro-instruction set from DriveLM QA (filter for safety-relevant reasoning motifs); adapter or LoRA fine-tune (parameter-efficient) producing domain-aligned rationale style while retaining base generalization.
 3. Phase 3: Introduce Vista predictive features (if accessible) to enrich primitives with near-future occupancy / motion risk scores (e.g., predicted pedestrian crossing intent) feeding Severity escalation heuristics.
 4. Phase 4: Calibrate Exposure model with sampled GenAD distribution statistics (compute conditional frequency tables for (illumination, weather) vs event types) and re-normalize quantile thresholds.
@@ -306,16 +306,6 @@ Cross-link: Related model items centralized in Consolidated Open Questions.
 | License incompatibility (LLAMA2 for commercial) | Deployment constraints | Track license flags in provenance; plan optional fully Apache-compliant stack (e.g., Mistral-based VLM) if commercialization path emerges. |
 | Overfitting with small domain fine-tune | Reduced generalizability to unknown scenarios (SOTIF) | Maintain hold-out adverse condition frames; monitor novelty detection drift metrics. |
 | World model inference latency | Real-time / batch throughput degradation | Defer world model usage to offline enrichment stage; cache predictive primitives. |
-
-#### Preliminary Recommendation
-Adopt LLaVA 1.5 7B quantized for rationale generation (Phase 1) with robust post-verification; leverage DriveLM QA dataset patterns to design a constrained prompt template before any fine-tune. Defer predictive world model integration until baseline risk mapping stability and hallucination mitigation metrics are established.
-
-#### Next Research Targets (Model-Focused)
-- Collect empirical hallucination statistics (N frames across varied conditions) → measure object mismatch rate & rationale factuality alignment.
-- Retrieve parameter sizes & inference benchmarks for DriveLM baseline & Vista for resource planning.
-- Investigate availability of smaller distilled driving VLM adapters (search HuggingFace for “driving” + “vlm” + size filters) to compare cost-benefit vs custom LoRA.
-
----
 
 ### Operational Design Domain (ASAM OpenODD) Integration
 Incorporating ASAM OpenODD concepts ensures our risk pipeline’s Exposure (E) assessment and Trigger Condition articulation are explicitly bounded by the declared ODD, improving traceability and preventing misclassification of scenarios outside intended operational scope.
@@ -431,13 +421,13 @@ Cross-link: Governance/versioning decisions tracked in Consolidated Open Questio
 flowchart LR
   A[Video Input] --> B[Frame Extraction]
   B --> C[Motion/Scene Change Gating]
-  C --> D[Embedding (DINOv2 + CLIP)]
+  C --> D["Embedding (DINOv2 + CLIP)"]
   D --> E[K-Medoids Clustering]
   E --> F[Keyframes]
-  F --> G[Perception (Mask2Former + Det + Env Classifiers)]
+  F --> G["Perception (Mask2Former + Det + Env Classifiers)"]
   G --> H[Intermediate Representation]
   H --> I[Safety Primitive Derivation]
-  I --> J[Rule Engine (S/E/C suggestions)]
+  I --> J["Rule Engine (S/E/C suggestions)"]
   I --> K[LLM Rationale Generation]
   J --> L[Risk Consolidation]
   K --> L[Risk Consolidation]
@@ -699,7 +689,7 @@ All criteria failing → block promotion; require remediation (recalibrate, retr
 ### Open Items (Calibration)
 - Empirical evaluation of adaptive binning vs fixed bin counts for ECE (choose approach with variance reduction).
 - Decide on unified multi-task calibration (vector scaling) vs per-class scaling for detectors.
-- Explore temperature scaling separately per environmental slice if global fails to reduce high-lux vs low-lux discrepancy.
+- Explore temperature scaling separately per environmental slice if global fails to reduce high-lux vs low_lux discrepancy.
 
 ---
 
